@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
+using Content.Server._BRatbite.Clown;
 using Content.Server.Popups;
 using Content.Shared.Spider;
 using Content.Shared.Maps;
@@ -11,12 +12,13 @@ using Robust.Shared.Timing;
 
 namespace Content.Server.Spider;
 
-public sealed class SpiderSystem : SharedSpiderSystem
+public sealed partial class SpiderSystem : SharedSpiderSystem
 {
-    [Dependency] private readonly PopupSystem _popup = default!;
-    [Dependency] private readonly TurfSystem _turf = default!;
-    [Dependency] private readonly IGameTiming _timing = default!;
-    [Dependency] private readonly MobStateSystem _mobState = default!;
+    [Dependency] private PopupSystem _popup = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private IGameTiming _timing = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private ClownSystem _clown = default!;
 
     /// <summary>
     ///     A recycled hashset used to check turfs for spiderwebs.
@@ -84,7 +86,7 @@ public sealed class SpiderSystem : SharedSpiderSystem
         // Spawn web in center
         if (!IsTileBlockedByWeb(coords))
         {
-            Spawn(ent.Comp.WebPrototype, coords);
+            _clown.ClaimPrank(ent, Spawn(ent.Comp.WebPrototype, coords));
             result = true;
         }
 
@@ -97,7 +99,7 @@ public sealed class SpiderSystem : SharedSpiderSystem
             if (IsTileBlockedByWeb(outerSpawnCoordinates))
                 continue;
 
-            Spawn(ent.Comp.WebPrototype, outerSpawnCoordinates);
+            _clown.ClaimPrank(ent, Spawn(ent.Comp.WebPrototype, outerSpawnCoordinates));
             result = true;
         }
 
